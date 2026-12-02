@@ -62,6 +62,7 @@ Cada capa tiene una única responsabilidad.
 * MySQL o PostgreSQL (futuro entorno de producción; se decide en el Sprint 8)
 * Swagger / OpenAPI
 * Thymeleaf (web pública; ver ADR-017)
+* Tests: JUnit 5, Mockito, AssertJ y MockMvc (`spring-boot-starter-test` y `spring-security-test`), sobre H2 en memoria; sin librerías de test adicionales (ver `DEVELOPMENT_GUIDE.md`, sección «Tests»)
 ---
 
 # 5. Filosofía del proyecto
@@ -183,13 +184,18 @@ Antes de incorporar una nueva tecnología o patrón de diseño se valoran los si
 
 ## Sprint 7 — Tests automáticos
 
-* Preparación: dependencias de test (`spring-boot-starter-test` y `spring-security-test`) y `DevDataInitializer` con `@Profile("dev")`
-* Tests unitarios de Services con Mockito (reglas de negocio)
-* Tests de integración con `@SpringBootTest` y MockMvc
-* Matriz de seguridad por roles (ADMIN, ENTRENADOR, USER y sin token) en todos los dominios
-* Cobertura de toda la aplicación
-* Convenciones de tests en `DEVELOPMENT_GUIDE.md`
-  **Estado: Pendiente**
+* Preparación: dependencias de test (`spring-boot-starter-test` y `spring-security-test`), `DevDataInitializer` con `@Profile("dev")` y perfil `test` con su propia clave de firma del JWT — **hecho**
+* Tests unitarios de Services con Mockito (reglas de negocio) — **hecho** (Recibos, Líneas de recibo, Personas, Perros, Licencias, Organizaciones, Usuarios, Autenticación, JWT, `CurrentUserProvider` y lote de recibos)
+* Tests de integración con `@SpringBootTest` y MockMvc, con la matriz de seguridad por roles (ADMIN, ENTRENADOR, USER y sin token):
+  * **hecho:** Recibos y líneas de recibo, autenticación (login y tokens inválidos, caducados, con firma ajena y manipulados) y alta de usuarios
+  * **pendiente (aplazado hasta después de la primera demo):** Personas, Perros, Organizaciones y Licencias
+* Tests de integración de la web pública y del 404 — pendiente
+* Tests de repositorio de las consultas propias (solapamiento y vigencia de licencias) — pendiente
+* Cobertura de toda la aplicación (medidor por decidir) — pendiente
+* Convenciones de tests en `DEVELOPMENT_GUIDE.md` — primera versión escrita; se revisa al cerrar el sprint
+  **Estado: En curso** (341 tests en verde)
+
+> Decisión del 2/12/2026: la primera demo pública (ver Sprint 8) se publica **antes de cerrar** este sprint, en cuanto estén cubiertos Recibos y autenticación, que son lo que más importa en una demo abierta. El resto de la integración se completa después.
 
 ## Sprint 8 — Base de datos de producción y perfiles
 
@@ -199,6 +205,10 @@ Antes de incorporar una nueva tecnología o patrón de diseño se valoran los si
 * Swagger y consola H2 cerrados en producción
 * Revisión de `ddl-auto` y de la zona horaria (`CURRENT_DATE` en las consultas de licencias)
   **Estado: Pendiente**
+
+> **Primera demo pública (decidida el 2/12/2026).** Antes de este sprint completo se publica una versión de demostración con Swagger abierto y datos ficticios, con una base H2 en memoria que se reinicia con cada despliegue (la migración a MySQL o PostgreSQL queda para la versión 2). Requiere, como mínimo: un perfil `demo` con datos ficticios y sin las credenciales de desarrollo, la consola H2 desactivada, una clave de firma del JWT propia por variable de entorno, `show-sql` apagado, y el despliegue automático desde GitHub (CI con los tests, imagen y aviso de despliegue). La lista detallada está en `BACKLOG.md`, prioridad alta, punto 8.
+>
+> **Producción real del club:** no se despliega hasta que exista el backoffice (Sprint 9). Será una instancia aparte de la demo, con su propia base de datos, su propia clave del JWT, sin datos semilla y con copias de seguridad.
 
 ## Sprint 9 — Backoffice
 
@@ -225,6 +235,8 @@ Antes de incorporar una nueva tecnología o patrón de diseño se valoran los si
 * Ajustes de despliegue detrás de un proxy y de los estáticos
 * Valoración de dónde desplegar: Heroku, Vercel + Railway, Google Cloud o servidor propio
   **Estado: Pendiente**
+
+> El `Dockerfile` básico de la primera demo se adelanta (ver Sprint 8); este sprint lo completa.
 
 ## Sprint 11 — Auditoría
 
@@ -290,7 +302,7 @@ Cada Sprint finaliza con:
 * Actualización de la documentación.
   Actualmente se encuentran completados los Sprints 1, 2, 3, 4, 5 y 6.
 
-El siguiente es el Sprint 7 (tests automáticos). Después vienen la base de datos de producción y los perfiles (Sprint 8), el backoffice (Sprint 9) y la dockerización (Sprint 10).
+El Sprint 7 (tests automáticos) está en curso: los tests unitarios están completos y la integración cubre Recibos, autenticación y alta de usuarios (341 tests en verde). Antes de cerrarlo se publica una primera demo pública (ver Sprint 8). Después vienen la base de datos de producción y los perfiles (Sprint 8), el backoffice (Sprint 9) y la dockerización (Sprint 10).
  
 ---
 
@@ -434,3 +446,34 @@ Los pendientes derivados del sprint (tratamiento de errores sin handler, cambio 
 ### Estado
 
 Completado.
+
+## Sprint 7 (en curso)
+
+### Objetivo
+
+Que las reglas de negocio y la seguridad queden comprobadas por tests automáticos, que sirvan de red de seguridad para la migración de base de datos y el backoffice.
+
+### Qué se ha hecho
+
+* **Preparación:** `spring-security-test`, `@Profile("dev")` en `DevDataInitializer` (los tests arrancan con la base vacía) y `application-test.properties` con una clave del JWT propia, de modo que `contextLoads` y los tests de integración no dependen de variables de entorno.
+* **Tests unitarios** de los Services con Mockito (sin Spring): las reglas de negocio y sus ramas, con los casos tomados de las reglas de dominio y no de lo que el código ya hacía. Cada comprobación se ha validado con una **ruptura** deliberada del código de producción para comprobar que el test cae.
+* **Tests de integración** con `@SpringBootTest` y MockMvc, con usuarios reales de cada rol en la base de datos y su JWT (no se usa `@WithMockUser`, porque `CurrentUserProvider` busca al usuario en la base). Cubren Recibos y líneas (también el rollback de `generateReceipt` y el lote), el login y los tokens inválidos, y el alta de usuarios.
+* **Reloj inyectable (ADR-018):** `ReceiptServiceImpl`, `ReceiptLineServiceImpl` y `PersonServiceImpl` reciben un `Clock`, lo que permite probar la cuota anual de enero.
+* **Reglas por escrito:** lo que los tests fijaron y no estaba documentado se ha pasado a los `DOMAIN_*.md` (abreviatura única de organización, unicidad de microchip y pedigree, búsqueda por nombre, generación en lote, estado inicial de una persona, entre otras).
+### Decisiones de diseño
+
+* Los tests de integración no usan `@Transactional` (ocultaría errores de `LAZY` y de transacción) y limpian la base de datos antes de cada test, de hijos a padres.
+* Cada test crea sus datos; ninguno depende de `DevDataInitializer`, del idioma, de la zona horaria ni de variables de entorno de la máquina.
+* Un rechazo `403` se comprueba siempre con su `message`, porque hay dos caminos que lo producen (el filtro de seguridad y los Services).
+* Lo que el código hace y ningún documento recoge se prueba como **caracterización**, marcado con un comentario, para que un cambio posterior sea una decisión consciente.
+### Hallazgos que quedan en el backlog
+
+* El rol del JWT no se contrasta con la base de datos; un token de un usuario borrado sigue valiendo hasta que caduca.
+* La regla «`PERMANENT_TRAINING` no puede estar `INACTIVE`», decidida y pendiente de implementar por dos caminos.
+* Una persona dada de baja (`CANCELLED`) puede seguir autenticándose.
+* El `@Valid` está duplicado en las interfaces `*ControllerDocs`.
+* Condiciones mínimas de seguridad antes de la demo pública (consola H2, credenciales de desarrollo, clave del JWT, limitación de peticiones).
+### Estado
+
+En curso.
+ 

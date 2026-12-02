@@ -18,19 +18,16 @@ Cada línea de recibo estará asociada obligatoriamente a una persona y tendrá:
 - Un concepto.
 - Un importe.
 - Un estado.
-
-El importe podrá ser positivo o negativo:
+  El importe podrá ser positivo o negativo:
 
 - Un importe positivo representa un cargo a la persona.
 - Un importe negativo representa un abono a favor de la persona.
-
-Una línea de recibo podrá encontrarse en los siguientes estados:
+  Una línea de recibo podrá encontrarse en los siguientes estados:
 
 - `PENDING`: la línea está pendiente de ser incluida en un recibo.
 - `ISSUED`: la línea ha sido incluida en un recibo emitido.
 - `PAID`: el importe correspondiente a la línea ha sido abonado.
-
-Una línea podrá modificarse o eliminarse únicamente mientras se encuentre en estado `PENDING`.
+  Una línea podrá modificarse o eliminarse únicamente mientras se encuentre en estado `PENDING`.
 
 Una vez que una línea haya sido incluida en un recibo y pase a estado `ISSUED`, no podrá modificarse ni eliminarse.
 
@@ -47,7 +44,6 @@ Implementado (comportamiento fijado por los tests de la Issue #108).
 - **Creación:** la persona indicada debe existir (`404` si no). La línea se crea siempre en estado `PENDING`, sin recibo asociado.
 - **Modificación:** solo se pueden cambiar la fecha, el concepto y el importe. La persona de una línea no se puede cambiar: si la petición trae otro `personId`, se ignora. Una línea inexistente responde `404`, y una línea que no está en `PENDING` responde `400`.
 - **Borrado:** una línea inexistente responde `404`, y una línea que no está en `PENDING` responde `400`.
-
 ### Recibo
 
 Un recibo representa un conjunto de importes emitidos conjuntamente para una persona.
@@ -57,14 +53,12 @@ Cada recibo estará asociado obligatoriamente a una persona y tendrá:
 - Una fecha de emisión.
 - Un importe total.
 - Un estado.
-
-Un recibo podrá encontrarse en los siguientes estados:
+  Un recibo podrá encontrarse en los siguientes estados:
 
 - `ISSUED`: el recibo ha sido generado y emitido.
 - `PAID`: el recibo ha sido abonado.
 - `RETURNED`: el recibo ha sido devuelto.
-
-Un recibo se considerará pagado íntegramente.
+  Un recibo se considerará pagado íntegramente.
 
 Actualmente no se contempla el pago parcial de un recibo.
 
@@ -133,7 +127,6 @@ Al generar el recibo:
 - Las líneas seleccionadas quedarán asociadas al recibo.
 - Las líneas seleccionadas pasarán de estado `PENDING` a `ISSUED`.
 - El importe total del recibo se calculará a partir de las líneas incluidas.
-
 #### Reglas de la generación
 
 Implementado (comportamiento fijado por los tests de la Issue #110).
@@ -145,7 +138,18 @@ Implementado (comportamiento fijado por los tests de la Issue #110).
 - El total del recibo es la suma de los importes de las líneas seleccionadas más la cuota, si se incluye y procede. Los abonos (importes negativos) restan.
 - Si la cuota se incluye para una persona que no genera cuota (por ejemplo `INITIATION_TRAINING`), se ignora en silencio: el recibo se genera solo con las líneas seleccionadas. Si no hay líneas, se responde `400` con el error genérico de recibo vacío. *(Pendiente de decidir, ver `BACKLOG.md`.)*
 - Si una línea falla durante la generación, el recibo ya se había guardado, pero la operación es transaccional (ADR-013) y se deshace completa: no queda ningún recibo ni línea modificada. Esto no se puede comprobar con tests unitarios; lo cubre la integración.
+#### Generación en lote
 
+Implementado (comportamiento fijado por los tests unitarios del Sprint 7).
+
+`POST /api/receipt/generate-batch` recibe una lista de peticiones de generación, una por persona, y las procesa **en orden**, cada una como una generación individual (con las reglas de la sección anterior).
+
+- **Cada recibo del lote se genera y se confirma en su propia transacción.** El lote como conjunto no es transaccional: si un recibo falla, los anteriores ya confirmados no se deshacen.
+- Si una petición falla porque algo no existe (`404`, por ejemplo la persona o una línea) o porque incumple una regla de negocio (`400`, por ejemplo una línea que no está `PENDING`), **el lote continúa** con las siguientes. El resultado de esa petición es un fallo: sin recibo y con el mensaje del error.
+- La respuesta lleva un resultado por cada petición, **en el mismo orden**, con el `personId` de la petición, si se generó (`success`), el recibo generado o el motivo del fallo, y los contadores de éxitos y de fallos.
+- Una lista vacía devuelve un lote sin resultados, con 0 éxitos y 0 fallos.
+- Cualquier otro error distinto de los dos anteriores no se captura: **corta el lote** y los recibos anteriores ya están confirmados, por lo que el cliente no sabe cuáles se crearon. *(Pendiente de decidir, ver `BACKLOG.md`, «lote con excepción inesperada». Esta parte no tiene test.)*
+- La lista y sus elementos se validan en el Controller antes de llegar al Service: una lista o un elemento nulo no llegan a procesarse.
 ### Cuotas — periodicidad según tipo de membresía y estado
 
 El campo `MembershipType` de `Person` (ver `docs/DOMAIN_PERSONAS.md`) determina si una
@@ -169,11 +173,10 @@ La frecuencia depende del `MembershipStatus` de la persona (ver `docs/DOMAIN_PER
 - **Persona activa**: se le propone la cuota correspondiente cada mes.
 - **Persona inactiva**: se le propone la cuota correspondiente una vez al año, siempre
   en enero, independientemente de cuándo pasó a inactiva.
-
-Para los tipos con cuota periódica (`PERMANENT_TRAINING`, `SUBSCRIBED_MEMBER`,
-`FULL_PARTNER`), la cuota se propone independientemente de que la persona tenga o no
-líneas `PENDING` en ese momento — el disparador es el tipo y estado de la persona, no
-la existencia de importes pendientes previos.
+  Para los tipos con cuota periódica (`PERMANENT_TRAINING`, `SUBSCRIBED_MEMBER`,
+  `FULL_PARTNER`), la cuota se propone independientemente de que la persona tenga o no
+  líneas `PENDING` en ese momento — el disparador es el tipo y estado de la persona, no
+  la existencia de importes pendientes previos.
 
 `SUBSCRIBED_MEMBER` y `FULL_PARTNER` generan la misma cuota (mismo importe); la
 distinción entre ambos es administrativa (los primeros 6 meses de socio) y no afecta
@@ -183,8 +186,7 @@ Concepto de la línea de cuota (implementado, fijado por los tests de la Issue #
 
 - Cuota mensual: `"Cuota Mensual <mes en español>"` (por ejemplo, `"Cuota Mensual junio"`).
 - Cuota anual (personas inactivas, solo en enero): `"Cuota Anual <año>"` (por ejemplo, `"Cuota Anual 2027"`).
-
-El mes y el año salen del `Clock` inyectado (ver «Fechas y reloj»).
+  El mes y el año salen del `Clock` inyectado (ver «Fechas y reloj»).
 
 #### `INITIATION_TRAINING` — caso especial, sin cuota periódica
 
@@ -211,7 +213,6 @@ Implementado (comportamiento fijado por los tests de la Issue #110).
 - Una persona aparece si tiene cuota que proponer o líneas `PENDING`; las de `INITIATION_TRAINING`, solo si tienen líneas `PENDING`.
 - Una persona inactiva fuera de enero, sin líneas `PENDING`, no aparece. Con líneas `PENDING` aparece solo con ellas, sin cuota.
 - Las personas salen en el mismo orden en que las devuelve la consulta.
-
 ### Devolución de recibos
 
 Cuando un recibo sea devuelto, el recibo pasará a estado `RETURNED`.
@@ -224,8 +225,7 @@ Esta nueva línea representará el importe pendiente correspondiente al recibo d
 
 - El importe total del recibo devuelto.
 - La penalización correspondiente a la devolución, cuando sea aplicable.
-
-La nueva línea podrá incluirse posteriormente en otro recibo como cualquier otra línea pendiente.
+  La nueva línea podrá incluirse posteriormente en otro recibo como cualquier otra línea pendiente.
 
 Las líneas originales del recibo devuelto no se incluirán nuevamente de forma individual en futuros recibos.
 
@@ -247,7 +247,6 @@ Implementado (comportamiento fijado por los tests de la Issue #110).
 - Un recibo con importe total menor o igual que 0 responde `400`.
 - La línea de devolución es `PENDING`, de la persona del recibo, con importe igual al total del recibo más la penalización (por ejemplo, 15,00 + 2,48 = 17,48), y con concepto `"Devolución recibo <id>"`, con la fecha del `Clock`. Se crea exactamente una línea.
 - Las líneas del recibo original no se modifican.
-
 > El concepto de la línea de devolución es hoy el único enlace con el recibo original (ver `BACKLOG.md`, prioridad alta, punto 3). Es una solución provisional: el texto no debe cambiarse sin sustituir antes ese enlace por un campo propio.
 
 ### Histórico
@@ -268,27 +267,24 @@ Implementado.
 - Las líneas de una persona se devuelven ordenadas por fecha descendente.
 - El detalle de un recibo incluye sus líneas.
 - La comprobación de propiedad se hace antes que la de existencia: un usuario que no es ADMIN ni propietario recibe `403` tanto si el recibo o la persona existen como si no (ver `DOMAIN_SEGURIDAD.md`).
-
 ### Endpoints actuales
 
 #### Recibos (`/api/receipt`)
 
 - `GET /proposal` — propuesta de recibos para la preparación (ver "Preparación de recibos").
 - `POST /generate` — generar el recibo de una persona a partir de las líneas seleccionadas. Responde `201`.
-- `POST /generate-batch` — generar varios recibos en una sola operación; recibe una lista de peticiones de generación y devuelve un resumen del lote.
+- `POST /generate-batch` — generar varios recibos en una sola operación; recibe una lista de peticiones de generación y devuelve un resultado por petición y los contadores de éxitos y fallos (ver "Generación en lote").
 - `GET /by-person/{id}` — recibos de una persona.
 - `GET /{id}` — detalle de un recibo, que incluye sus líneas.
 - `PATCH /{id}/pay` — marcar un recibo como `PAID` (sus líneas pasan a `PAID`).
 - `PATCH /{id}/return` — marcar un recibo como `RETURNED` (genera la línea `PENDING` de devolución).
-
 #### Líneas de recibo (`/api/receipt-lines`)
 
 - `POST /` — crear una línea. Responde `201`.
 - `GET /by-person/{id}` — todas las líneas de una persona; admite el filtro opcional `status` (`PENDING`, `ISSUED` o `PAID`).
 - `PUT /{id}` — modificar una línea (solo en estado `PENDING`).
 - `DELETE /{id}` — borrar una línea (solo en estado `PENDING`). Responde `204`.
-
-Las reglas de quién puede invocar cada operación están en `DOMAIN_SEGURIDAD.md`.
+  Las reglas de quién puede invocar cada operación están en `DOMAIN_SEGURIDAD.md`.
 
 ---
 
@@ -298,3 +294,4 @@ Las reglas de quién puede invocar cada operación están en `DOMAIN_SEGURIDAD.m
 - La cuota propuesta durante la preparación de recibos depende del tipo de membresía de la persona (MembershipType); ver `docs/DOMAIN_PERSONAS.md`.
 - Las reglas de autorización por rol de los recibos y las líneas están en `DOMAIN_SEGURIDAD.md` (sección "Recibos y líneas de recibo — Issue #88").
 - La inyección del reloj en los Services con lógica de fecha se decide en `ARCHITECTURE_DECISIONS.md` (ADR-018).
+ 

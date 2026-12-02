@@ -664,6 +664,19 @@ Lo que se verificó en el hosting real:
   «Correcto».
 * No se usó entorno de pruebas (`beta.`): la web anterior estaba caída y no había
   nada que proteger.
+* Google Business Profile (20/11/2026): ficha del club creada y verificada por
+  SMS. Descripción genérica, sin cursos, precios
+  ni horarios, y sin teléfono ni enlaces dentro del texto (Google no los admite).
+* PageSpeed Insights (19/11/2026, sobre la web publicada): portada y `/agility`
+  en escritorio, 100 en las cuatro categorías; portada en móvil, 100; `/agility`
+  en móvil, 98 en rendimiento (Speed Index 3,6 s, LCP 1,8 s; el resto de
+  métricas en verde). Avisos sin puntuación y sin acción prevista: entrega de
+  imágenes, CSS sin minificar, caché del CSS (1 hora, porque su nombre no
+  cambia) y bloqueo del renderizado por el CSS. Si se quiere bajar el Speed
+  Index de `/agility`, mirar el «Desglose de LCP» de móvil. Sin datos de
+  usuarios reales todavía (la web es nueva).
+* Rich Results Test: no aplica, la web no lleva datos estructurados (solo Open
+  Graph). Se podría añadir un JSON-LD de organización deportiva más adelante.
 * Sin CI/CD por ahora: subida manual. Se retomará cuando haya servidor propio.
   Si se hace, sin acciones de terceros que reciban la contraseña (por ejemplo
   `lftp`), sin borrado remoto, solo desde `main` y con la verificación en dos
@@ -714,5 +727,5 @@ Sprint 10.
   no hay un `data.sql` con usuarios y contraseñas conocidas). El servidor
   delantero solo debe dejar pasar las rutas públicas y bloquear `/api/**`,
   Swagger y la consola H2.
-* Ficha de Google Business Profile.
 * Revisión del aviso legal.
+ 

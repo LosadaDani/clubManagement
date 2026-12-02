@@ -22,7 +22,7 @@ Este proyecto nace con un doble objetivo:
 
 Actualmente se encuentran completados los Sprints 1, 2, 3, 4, 5 y 6.
 
-El siguiente es el **Sprint 7 — Tests automáticos**.
+El **Sprint 7 — Tests automáticos** está en curso: los tests unitarios están completos y la integración cubre ya Recibos, autenticación y alta de usuarios (más de 340 tests en verde).
 
 ### Funcionalidades implementadas
 
@@ -44,6 +44,7 @@ El siguiente es el **Sprint 7 — Tests automáticos**.
 - Arquitectura por capas.
 - DTOs Request / Response / Summary.
 - Mappers manuales.
+- Tests unitarios de los Services (Mockito) y tests de integración de la seguridad por roles (MockMvc).
 ### La web publicada
 
 La web que se ve en https://agilitymaresme.com es un proyecto aparte
@@ -65,6 +66,7 @@ automática.
 - H2 Database
 - MySQL o PostgreSQL (futuro entorno de producción, a decidir en el Sprint 8)
 - Swagger / OpenAPI
+- JUnit 5, Mockito, AssertJ y MockMvc (tests)
 ---
 
 ## Arquitectura
@@ -101,6 +103,8 @@ git clone ...
 
 La aplicación necesita la variable de entorno `JWT_SECRET` (clave con la que se firman los tokens).
 
+La aplicación arranca **sin datos**. Para cargar datos de ejemplo (personas, perros, licencias, recibos y tres usuarios de prueba, uno por rol) hay que activar el perfil `dev`, por ejemplo con `SPRING_PROFILES_ACTIVE=dev`. Los usuarios de ejemplo están en `DevDataInitializer` y son solo para desarrollo local.
+
 Ejecutar la aplicación desde IntelliJ o mediante:
 
 ```bash
@@ -112,7 +116,26 @@ Swagger estará disponible en:
 ```
 http://localhost:8080/swagger-ui/index.html
 ```
+
+Para ejecutar los tests no hace falta ninguna variable de entorno: usan su propia clave de firma (`application-test.properties`).
+
+```bash
+mvn test
+```
  
+---
+
+## Tests
+
+Más de 340 tests automáticos, sobre H2 en memoria y sin librerías de test adicionales a las de `spring-boot-starter-test`:
+
+- **Unitarios de los Services** (Mockito): las reglas de negocio y sus ramas, con los casos tomados de las reglas de dominio y no de lo que el código ya hace.
+- **De integración** (`@SpringBootTest` y MockMvc): la matriz de seguridad por roles (ADMIN, ENTRENADOR, USER y sin token), con usuarios y tokens reales, y el comportamiento transaccional de los recibos.
+
+Cada comprobación se ha validado rompiendo a propósito la línea de producción que la protege, para comprobar que el test cae. El método y las convenciones están en `DEVELOPMENT_GUIDE.md` (sección «Tests»).
+
+Pendiente en este sprint: la integración de Personas, Perros, Organizaciones y Licencias, los tests de repositorio y la medición de cobertura.
+
 ---
 
 ## Documentación
@@ -120,47 +143,4 @@ http://localhost:8080/swagger-ui/index.html
 La documentación del proyecto se encuentra en la carpeta **docs**.
 
 - PROJECT_OVERVIEW.md -> Objetivos del proyecto, arquitectura, roadmap y alcance de cada Sprint.
-- DEVELOPMENT_GUIDE.md -> Arquitectura por capas, convenciones del proyecto y flujo de desarrollo de cada funcionalidad.
-- ARCHITECTURE_DECISIONS.md -> Decisiones de arquitectura (ADR) y su motivo.
-- DOMAIN_PERSONAS.md, DOMAIN_PERROS.md, DOMAIN_ORGANIZACIONES.md y DOMAIN_RECIBOS.md -> Reglas de negocio por entidad.
-- DOMAIN_SEGURIDAD.md -> Autenticación, roles y rutas públicas.
-- FRONTEND.md -> Decisiones, alcance y diseño de la web pública (Sprint 6).
-- BACKLOG.md -> Funcionalidades pendientes e ideas.
----
-
-## Roadmap
-
-- ✅ Sprint 1 - Gestión de Personas
-- ✅ Sprint 2 - Gestión de Perros
-- ✅ Sprint 3 - Organizaciones y competiciones
-- ✅ Sprint 4 - Recibos
-- ✅ Sprint 5 - Seguridad, usuarios, roles (JWT)
-- ✅ Sprint 6 - Web pública
-- ⏳ Sprint 7 - Tests automáticos
-- ⏳ Sprint 8 - Base de datos de producción y perfiles
-- ⏳ Sprint 9 - Backoffice
-- ⏳ Sprint 10 - Dockerización y despliegue
-- ⏳ Sprint 11 - Auditoria global
-- ⏳ Sprint 12 - Mejora del frontend (React o Angular, por valorar)
-- ⏳ Siguientes - Automatizaciones y nuevas mejoras
----
-
-## Objetivo futuro
-
-Una vez completado el backend y la primera versión del frontend, el proyecto podrá evolucionar incorporando nuevas funcionalidades según las necesidades reales del club.
-
-Entre ellas:
-
-- Automatización de procesos administrativos.
-- Emails y notificaciones.
-- Avisos de vencimientos.
-- Estadísticas e informes.
-- Exportación de datos.
-- Mejoras del dashboard.
-  La primera versión del frontend priorizará la simplicidad y la posibilidad de publicar la web rápidamente. Posteriormente se evaluará su evolución o migración a un framework frontend como React o Angular.
-
----
-
-## Autor
-
-Proyecto desarrollado por Dani Losada como parte de su formación en Java y Spring Boot.
+-

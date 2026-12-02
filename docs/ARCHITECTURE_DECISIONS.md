@@ -2,28 +2,28 @@
 
 Este documento recoge las principales decisiones de arquitectura adoptadas durante el desarrollo del proyecto.
 
-| ADR     | Decisión                                                                      |
-|---------|-------------------------------------------------------------------------------|
-| ADR-001 | DTO separados                                                                 |
-| ADR-002 | Mapper manual                                                                 |
-| ADR-003 | Sin Lombok                                                                    |
-| ADR-004 | Validaciones en RequestDTO                                                    |
-| ADR-005 | Constructor injection                                                         |
-| ADR-006 | Excepciones personalizadas                                                    |
-| ADR-007 | GlobalExceptionHandler                                                        |
-| ADR-008 | Baja lógica de personas                                                       |
-| ADR-009 | Simplicidad sobre complejidad                                                 |
-| ADR-010 | SummaryDTO para relaciones                                                    |
-| ADR-011 | Relaciones JPA mediante objetos                                               |
-| ADR-012 | Clasificación de DTO (Request/Response/Summary)                               |
-| ADR-013 | Operaciones transaccionales                                                   |
-| ADR-014 | Cuotas hardcodeadas mediante lógica condicional, sin entidad de configuración |
-| ADR-015 | Fetch type explícito LAZY en relaciones @ManyToOne                            |
-| ADR-016 | Autenticación stateless con JWT                                               |
-| ADR-017 | Frontend con Thymeleaf servido desde la API                                   |
-| ADR-018 | Reloj inyectable (`Clock`) en Services con lógica de fecha                    |
+| ADR     | Decisión                                        |
+|---------|-------------------------------------------------|
+| ADR-001 | DTO separados                                   |
+| ADR-002 | Mapper manual                                   |
+| ADR-003 | Sin Lombok                                      |
+| ADR-004 | Validaciones en RequestDTO                      |
+| ADR-005 | Constructor injection                           |
+| ADR-006 | Excepciones personalizadas                      |
+| ADR-007 | GlobalExceptionHandler                          |
+| ADR-008 | Baja lógica de personas                         |
+| ADR-009 | Simplicidad sobre complejidad                   |
+| ADR-010 | SummaryDTO para relaciones                      |
+| ADR-011 | Relaciones JPA mediante objetos                 |
+| ADR-012 | Clasificación de DTO (Request/Response/Summary) |
+| ADR-013 | Operaciones transaccionales                     |
+| ADR-014 | Cuotas hardcodeadas mediante lógica condicional, sin entidad de configuración                 |
+| ADR-015 | Fetch type explícito LAZY en relaciones @ManyToOne                 |
+| ADR-016 | Autenticación stateless con JWT                 |
+| ADR-017 | Frontend con Thymeleaf servido desde la API     |
+| ADR-018 | Reloj inyectable (`Clock`) en Services con lógica de fecha |
 
-
+ 
 ---
 
 ## ADR-001 - DTO separados
@@ -35,7 +35,7 @@ Utilizar DTO independientes para Request y Response.
 ### Motivo
 
 Controlar los datos de entrada y salida de la API sin exponer directamente las entidades JPA.
-
+ 
 ---
 
 ## ADR-002 - Mapper manual
@@ -47,7 +47,7 @@ Implementar los mappers manualmente.
 ### Motivo
 
 Priorizar el aprendizaje y comprender el proceso completo de transformación entre Entity y DTO.
-
+ 
 ---
 
 ## ADR-003 - Sin Lombok
@@ -59,7 +59,7 @@ No utilizar Lombok.
 ### Motivo
 
 Mantener el código explícito y comprender el funcionamiento generado automáticamente por la herramienta.
-
+ 
 ---
 
 ## ADR-004 - Bean Validation
@@ -73,7 +73,7 @@ Las entidades contienen únicamente restricciones relacionadas con la persistenc
 ### Motivo
 
 Separar claramente la validación de la API del modelo de persistencia.
-
+ 
 ---
 
 ## ADR-005 - Constructor Injection
@@ -85,7 +85,7 @@ Todas las dependencias se inyectan mediante constructor.
 ### Motivo
 
 Favorece la inmutabilidad, facilita las pruebas y sigue las recomendaciones de Spring.
-
+ 
 ---
 
 ## ADR-006 - Excepciones personalizadas
@@ -97,7 +97,7 @@ Utilizar excepciones específicas para los errores de negocio.
 ### Motivo
 
 Facilitar el mantenimiento y ofrecer respuestas HTTP coherentes.
-
+ 
 ---
 
 ## ADR-007 - GlobalExceptionHandler
@@ -109,7 +109,7 @@ Centralizar el tratamiento de excepciones.
 ### Motivo
 
 Evitar duplicación de código y unificar las respuestas de error.
-
+ 
 ---
 
 ## ADR-008 - Baja lógica de Personas
@@ -121,7 +121,7 @@ Las personas nunca se eliminan físicamente.
 ### Motivo
 
 Un antiguo socio puede reincorporarse al club y se desea conservar su histórico.
-
+ 
 ---
 
 ## ADR-009 - Simplicidad sobre complejidad
@@ -133,7 +133,7 @@ Solo se incorporarán nuevas tecnologías cuando aporten un beneficio claro al p
 ### Motivo
 
 Mantener un proyecto comprensible, coherente y orientado al aprendizaje.
-
+ 
 ---
 
 ## ADR-010
@@ -147,7 +147,6 @@ Ejemplos:
 - PersonSummaryDTO
 - DogSummaryDTO (futuro)
 - OrganizationSummaryDTO (futuro)
-
 ### Motivo
 
 - Evita referencias circulares.
@@ -155,7 +154,6 @@ Ejemplos:
 - Desacopla la API del modelo de persistencia.
 - Expone únicamente la información necesaria.
 - Facilita la evolución de la API.
-
 ---
 
 ## ADR-011
@@ -177,7 +175,7 @@ Dog
 → Long ownerId
 
 Los identificadores únicamente aparecerán en los DTO.
-
+ 
 ---
 
 ## ADR-012
@@ -189,8 +187,7 @@ El proyecto utiliza tres tipos de DTO:
 - RequestDTO
 - ResponseDTO
 - SummaryDTO
-
-Cada uno tiene una finalidad diferente.
+  Cada uno tiene una finalidad diferente.
 
 ---
 
@@ -203,7 +200,7 @@ Las operaciones de negocio que impliquen múltiples modificaciones dependientes 
 ### Motivo
 
 Garantizar que todas las modificaciones se completen correctamente o que, en caso de producirse un error, no queden cambios parciales persistidos en la base de datos.
-
+ 
 ---
 
 ## ADR-014 — Cuotas hardcodeadas mediante lógica condicional, sin entidad de configuración
@@ -245,7 +242,6 @@ para esto introduciría complejidad sin necesidad (ver `PROJECT_OVERVIEW.md`:
 * Si en el futuro cambiaran las condiciones actuales (frecuencia de cambio de
   importes, necesidad de gestión desde fuera del código), esta decisión debería
   revisarse explícitamente como una decisión nueva, no como continuación de esta.
-
 ---
 
 ## ADR-015 — Fetch type explícito LAZY en relaciones @ManyToOne
@@ -281,7 +277,6 @@ por defecto en JPA ya es `LAZY`.
 * No afecta a la arquitectura de relaciones mediante objetos ya definida en ADR-011.
 * Aplica a todo código nuevo del proyecto: cualquier nueva relación `@ManyToOne` debe
   declarar `fetch = FetchType.LAZY` de forma explícita.
-
 ---
 
 ## ADR-016 — Autenticación stateless con JWT
@@ -323,7 +318,7 @@ La clave de firma del token y su tiempo de expiración son configuración sensib
 ### Alternativa descartada
 
 Sesión con cookie (formLogin + HttpSession). Habría sido la opción más simple si el frontend compartiera proceso con el backend, pero se descarta a favor de JWT por la motivación de aprendizaje explicada arriba y porque no ata la decisión a cómo se resuelva el frontend en Sprint 6.
-
+ 
 ---
 
 ## ADR-017 — Frontend con Thymeleaf servido desde la API
@@ -356,16 +351,17 @@ La web pública se construye con Thymeleaf:
   sistema estándar de Thymeleaf. No se usa Layout Dialect.
 * Los Controllers web devuelven nombres de vista, no `ResponseEntity`. Viven en
   un paquete propio (`controller.web`), sin lógica de negocio, y nunca pasan
-  entidades JPA a las plantillas. Mientras sean vistas sin lógica, un único Controller (`PublicWebController`) agrupa las páginas públicas.
+  entidades JPA a las plantillas. Mientras sean vistas sin lógica, un único
+  Controller (`PublicWebController`) agrupa las páginas públicas.
 * Los Controllers REST (`/api/**`) no cambian.
-
 ### Excepción documentada
 
 `DEVELOPMENT_GUIDE.md` dice que el Controller devuelve `ResponseEntity`. Esa
 regla sigue valiendo para la API REST. Los Controllers web son una excepción
 explícita y limitada a la web pública.
 
-Los Controllers web no usan interfaz `*ControllerDocs` porque no forman parte de la API documentada.
+Los Controllers web no usan interfaz `*ControllerDocs` porque no forman parte
+de la API documentada.
 
 ### Seguridad
 
@@ -374,10 +370,11 @@ añade con `permitAll` solo cuando exista su página, por lista explícita y sin
 patrones amplios. Los matchers de las páginas no llevan verbo, o cubren `GET` y
 `HEAD`. Cada página lista las dos variantes de su ruta, con y sin barra
 final. Las rutas públicas de la web van en su propio bloque de `SecurityConfig`,
-separado del de la API. Los recursos estáticos públicos (`/css/**`, `/js/**`,
-`/img/**`, `/fonts/**`, y las rutas exactas `/favicon.ico`, `/robots.txt` y `/sitemap.xml`) se
-permiten en su propia línea; no hay `/js/**` mientras la web no lleve JavaScript. Nada que no sea
-público debe colocarse en `static/`.
+separado del de la API. Los recursos estáticos públicos (`/css/**`, `/img/**`,
+`/fonts/**`, y las rutas exactas `/favicon.ico`, `/robots.txt` y `/sitemap.xml`) se
+permiten en su propia línea; no hay
+`/js/**` mientras la web no lleve JavaScript. Nada que no sea público debe
+colocarse en `static/`.
 
 ### Idioma
 
@@ -393,17 +390,27 @@ motivos de SEO, sin modificar la configuración de idioma de la API.
   aporta menos aprendizaje transferible.
 * Layout Dialect (librería de terceros): dependencia extra que no se necesita
   con 5 páginas. Se reevaluará como decisión nueva si el layout se queda corto.
-
 ### Consecuencias
 
 * Nueva dependencia: `spring-boot-starter-thymeleaf`.
 * Las rutas de la web son rutas de Controller, no archivos. En Spring MVC
-  actual `/escola` y `/escola/` ya no son la misma ruta por defecto. Cada página acepta las dos (mapeo y matcher con las dos rutas) y declara como canónica la versión sin barra con `<link rel="canonical">`. Una redirección `301` de una a otra, si se quiere, se hace en el servidor web delantero (ver`docs/FRONTEND.md`).
+  actual `/escola` y `/escola/` ya no son la misma ruta por defecto. Cada página
+  acepta las dos (mapeo y matcher con las dos rutas) y declara como canónica la
+  versión sin barra con `<link rel="canonical">`. Una redirección `301` de una a
+  otra, si se quiere, se hace en el servidor web delantero (ver
+  `docs/FRONTEND.md`).
 * Si se migra a React o Angular, las plantillas se sustituyen; la API no se toca.
-* La seguridad actúa antes que Spring MVC, así que una ruta inexistente sin token no llega a MVC. Para que el visitante vea la página 404 sin abrir rutas con patrones amplios, `CustomAuthenticationEntryPoint` responde `401` en JSON solo a las rutas que empiezan por `/api/`; al resto responde `404` con`sendError`, que Spring reenvía a `/error` y resuelve con `templates/error/404.html`. Se mantiene `anyRequest().authenticated()`. Consecuencia: cualquier ruta no pública fuera de `/api/` responde `404` a un anónimo; si el backoffice se sirviera fuera de `/api/`, habría que decidir allí cómo se redirige al login (ver `docs/FRONTEND.md`).
+* La seguridad actúa antes que Spring MVC, así que una ruta inexistente sin
+  token no llega a MVC. Para que el visitante vea la página 404 sin abrir rutas
+  con patrones amplios, `CustomAuthenticationEntryPoint` responde `401` en JSON
+  solo a las rutas que empiezan por `/api/`; al resto responde `404` con
+  `sendError`, que Spring reenvía a `/error` y resuelve con
+  `templates/error/404.html`. Se mantiene `anyRequest().authenticated()`.
+  Consecuencia: cualquier ruta no pública fuera de `/api/` responde `404` a un
+  anónimo; si el backoffice se sirviera fuera de `/api/`, habría que decidir
+  allí cómo se redirige al login (ver `docs/FRONTEND.md`).
 * Esto no decide el backoffice: su tecnología y el almacenamiento del token
   siguen pendientes.
-
 ---
 
 ## ADR-018 — Reloj inyectable (`Clock`) en Services con lógica de fecha
@@ -414,35 +421,53 @@ Decisión tomada e implementada (Sprint 7).
 
 ### Contexto
 
-Algunas reglas de negocio dependen de la fecha actual. La más importante es la cuota de `ReceiptServiceImpl.calculateQuota`: una persona inactiva (`FULL_PARTNER` o `SUBSCRIBED_MEMBER`) solo genera cuota anual si el mes actual es enero, y el concepto de la cuota mensual incluye el nombre del mes.
+Algunas reglas de negocio dependen de la fecha actual. La más importante es la
+cuota de `ReceiptServiceImpl.calculateQuota`: una persona inactiva
+(`FULL_PARTNER` o `SUBSCRIBED_MEMBER`) solo genera cuota anual si el mes actual es
+enero, y el concepto de la cuota mensual incluye el nombre del mes.
 
-Con `LocalDate.now()` dentro del Service, la fecha sale del reloj del sistema y un test no puede fijarla. Eso tiene dos consecuencias:
+Con `LocalDate.now()` dentro del Service, la fecha sale del reloj del sistema y
+un test no puede fijarla. Eso tiene dos consecuencias:
 
-* La cuota anual de enero no se puede probar de forma determinista: el test solo pasaría ejecutándolo en enero.
-* Los tests que comparan fechas (por ejemplo, las dos cuotas de iniciación de`createInitiationLines`) dependen del día de ejecución y tienen un riesgo, muy pequeño, de fallar al ejecutarse a medianoche.
-
+* La cuota anual de enero no se puede probar de forma determinista: el test solo
+  pasaría ejecutándolo en enero.
+* Los tests que comparan fechas (por ejemplo, las dos cuotas de iniciación de
+  `createInitiationLines`) dependen del día de ejecución y tienen un riesgo, muy
+  pequeño, de fallar al ejecutarse a medianoche.
 ### Decisión
 
-Los Services con lógica que depende de la fecha reciben un `java.time.Clock` por constructor (ADR-005) y usan `LocalDate.now(clock)` en lugar de `LocalDate.now()`.
+Los Services con lógica que depende de la fecha reciben un `java.time.Clock` por
+constructor (ADR-005) y usan `LocalDate.now(clock)` en lugar de `LocalDate.now()`.
 
 * Un bean `Clock` en `config/ClockConfig`, con `Clock.systemDefaultZone()`.
-En producción el comportamiento es el mismo que antes.
-* Afecta a `ReceiptServiceImpl`, `ReceiptLineServiceImpl` y a `PersonServiceImpl`.
-* En los tests unitarios, cada clase declara un `@Spy Clock` fijo (`Clock.fixed(Instant.parse("2026-06-15T10:00:00Z"), ZoneId.of("Europe/Madrid"))`).
-Los casos que necesitan otra fecha (por ejemplo, enero) usan un reloj distinto.
-
+  En producción el comportamiento es el mismo que antes.
+* Afecta a `ReceiptServiceImpl`, `ReceiptLineServiceImpl` y `PersonServiceImpl`.
+* En los tests unitarios, cada clase declara un `@Spy Clock` fijo
+  (`Clock.fixed(Instant.parse("2026-06-15T10:00:00Z"), ZoneId.of("Europe/Madrid"))`).
+  Los casos que necesitan otra fecha (por ejemplo, enero) usan un reloj distinto.
 ### Motivo
 
-Es una regla de negocio con dinero de por medio que no se puede probar de otra forma. El cambio es pequeño y no añade librerías ni patrones nuevos: `Clock` es una clase de `java.time` y se inyecta como cualquier otra dependencia.
+Es una regla de negocio con dinero de por medio que no se puede probar de otra
+forma. El cambio es pequeño y no añade librerías ni patrones nuevos: `Clock` es
+una clase de `java.time` y se inyecta como cualquier otra dependencia.
 
 ### Alternativas descartadas
 
-* **Dejar `LocalDate.now()` y no probar la cuota anual.** Cero cambios en producción, pero la regla de enero queda sin cobertura.
-* **Un test que solo se ejecute en enero** (`Assumptions` o `@EnabledIf`). Casi nunca se ejecutaría, así que no protege nada.
-
+* **Dejar `LocalDate.now()` y no probar la cuota anual.** Cero cambios en
+  producción, pero la regla de enero queda sin cobertura.
+* **Un test que solo se ejecute en enero** (`Assumptions` o `@EnabledIf`).
+  Casi nunca se ejecutaría, así que no protege nada.
 ### Consecuencias
 
-* Un Service nuevo con lógica dependiente de la fecha debe recibir el `Clock` y no llamar a `LocalDate.now()` sin él.
-* Los tests de esos Services declaran un `@Spy Clock` fijo. Sin él, `@InjectMocks`pasa `null` al constructor y los tests que llegan a una línea con fecha fallan con `NullPointerException`.
-* `Clock.systemDefaultZone()` usa la zona horaria de la JVM. Cuando se decida la base de datos de producción y el despliegue (Sprint 8), conviene fijar la zona de forma explícita, relacionado con el pendiente de `CURRENT_DATE` en las consultas de licencias (ver `BACKLOG.md`).
-* `DevDataInitializer` y las consultas JPQL con `CURRENT_DATE` no usan el `Clock`. No se han tocado en este cambio.
+* Un Service nuevo con lógica dependiente de la fecha debe recibir el `Clock` y
+  no llamar a `LocalDate.now()` sin él.
+* Los tests de esos Services declaran un `@Spy Clock` fijo. Sin él, `@InjectMocks`
+  pasa `null` al constructor y los tests que llegan a una línea con fecha fallan
+  con `NullPointerException`.
+* `Clock.systemDefaultZone()` usa la zona horaria de la JVM. Cuando se decida la
+  base de datos de producción y el despliegue (Sprint 8), conviene fijar la zona
+  de forma explícita, relacionado con el pendiente de `CURRENT_DATE` en las
+  consultas de licencias (ver `BACKLOG.md`).
+* `DevDataInitializer` y las consultas JPQL con `CURRENT_DATE` no usan el
+  `Clock`. No se han tocado en este cambio.
+ 
