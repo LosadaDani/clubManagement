@@ -559,6 +559,30 @@ class ReceiptIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.message", containsString(INCLUDE_QUOTA_REQUIRED_MESSAGE)));
     }
 
+    static Stream<Arguments> invalidLineBodies() {
+        return Stream.of(
+                Arguments.of("blank concept", "   ", "10.00", "El concepto es obligatorio."),
+                Arguments.of("too many decimals", "Material", "10.123",
+                        "El importe debe tener un máximo de 10 dígitos enteros y 2 decimales."));
+    }
+
+    // Sin validación, el concepto en blanco o el importe con 3 decimales se guardarían (201)
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("invalidLineBodies")
+    void createReceiptLine_whenAdminWithInvalidBody_returnsBadRequestAndSavesNothing(
+            String caseName, String concept, String amount, String message) throws Exception {
+        AppUser admin = createUser(ADMIN_USERNAME, Role.ROLE_ADMIN);
+        Person person = createPerson("member@test.example", MembershipType.FULL_PARTNER);
+
+        expectError(mockMvc.perform(post(LINES_URL)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(lineBody(person, concept, amount))),
+                400, message);
+
+        assertThat(receiptLineRepository.count()).isZero();
+    }
+
     // ===================== Transacción (ADR-013): solo la integración puede verla =====================
 
     @Test
