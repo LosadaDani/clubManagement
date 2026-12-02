@@ -38,9 +38,10 @@ aceptado de esta convención, no un error.
 - Toda alta de usuario se crea siempre con rol USER por defecto, independientemente de lo que se envíe en la petición de alta (comprobado en un test de integración: un `role: ROLE_ADMIN` en el cuerpo se ignora).
 - El cambio a otro rol (ADMIN o ENTRENADOR) es una operación distinta, restringida a usuarios con rol ADMIN.
 - El rol ADMIN solo podrá asignarse a personas cuyo MembershipType sea FULL_PARTNER
-  *(Pendiente definir (backlog) — qué ocurre con el rol `ADMIN` de una persona si su `MembershipType` deja de ser `FULL_PARTNER` (por ejemplo, si deja la junta o cambia de tipo de membresía) — no
-  se contempla ninguna transición automática de rol por este motivo, queda fuera del alcance actual. El resto del mapeo entre roles y `MembershipType` (`USER`/`ENTRENADOR`) tampoco se deriva
-  automáticamente; el rol se asigna de forma explícita al dar de alta o modificar las credenciales de la persona.*
+
+*(Pendiente definir (backlog) — qué ocurre con el rol `ADMIN` de una persona si su `MembershipType` deja de ser `FULL_PARTNER` (por ejemplo, si deja la junta o cambia de tipo de membresía) — no
+se contempla ninguna transición automática de rol por este motivo, queda fuera del alcance actual. El resto del mapeo entre roles y `MembershipType` (`USER`/`ENTRENADOR`) tampoco se deriva
+automáticamente; el rol se asigna de forma explícita al dar de alta o modificar las credenciales de la persona.*
 
 ### Alta de usuario (credenciales)
 
@@ -64,7 +65,7 @@ Login: `POST /api/auth/login`, público, recibe `username`/`password` y devuelve
 
 Un login con la contraseña incorrecta responde `401` con el formato `ErrorResponseDTO` habitual y el mensaje «Credenciales erróneas». Ese texto no es propio del proyecto: lo genera Spring Security y lo traduce según el idioma de la aplicación (fijado a español, ver más abajo), así que podría cambiar si se actualiza la versión del framework. Lo fija un test de integración (Issue #109). Es la excepción que lanza el login (`BadCredentialsException`), que `GlobalExceptionHandler` convierte en `401`; sin ese handler, el `401` seguiría saliendo, pero por el punto de entrada de la seguridad y con otro mensaje («No autenticado. Se requiere un token válido.»), que no es correcto para un login fallido. Un login con un usuario que no existe da exactamente la misma respuesta (mismo `401`, mismo mensaje), de modo que no se puede deducir qué usuarios existen (test de integración de la Issue #120).
 
-Rutas públicas (sin token): `/api/auth/login`, Swagger UI (`/swagger-ui/**`, `/swagger-ui.html`, `/v3/api-docs/**`), la consola H2 (`/h2-console/**`, solo entorno de desarrollo; ver el pendiente de la demo pública en `BACKLOG.md`: hoy nada en el código impide que esté activa en otros entornos) y las páginas de la web pública con sus recursos estáticos (ver "Web pública" más abajo).
+Rutas públicas (sin token) de la cadena principal: `/api/auth/login`, Swagger UI (`/swagger-ui/**`, `/swagger-ui.html`, `/v3/api-docs/**`) y las páginas de la web pública con sus recursos estáticos (ver "Web pública" más abajo). La consola H2 **ya no está en esta lista**: tiene su propia cadena, solo en el perfil `dev` (ver "Consola H2" más abajo).
 
 Cualquier otra ruta exige un JWT válido en la cabecera `Authorization: Bearer <token>` (regla por defecto `anyRequest().authenticated()` en `SecurityConfig`). Sin token, o con uno inválido/caducado, la petición no queda autenticada.
 
@@ -77,6 +78,28 @@ Comprobado con tests de integración (Issue #120): responden `401` con el format
 **El rol sale del token:** el filtro toma la autoridad del claim `role` del JWT y **no lo contrasta con la base de datos**. El token dura 24 horas (`jwt.expiration`). Consecuencias, comprobadas con un servidor real (Issue #120, test de caracterización): con el token de un usuario ya borrado, una ruta que solo exige el rol (`GET /api/persons`) responde `200`, y una ruta cuyo Service consulta al usuario actual (`GET /api/persons/{id}`) responde `500` (`NoSuchElementException` sin handler de `CurrentUserProvider`). Del mismo modo, si se cambia el rol de un usuario, conserva el anterior hasta que caduque su token. Decisión pendiente (backlog): consultar al usuario en el filtro, acortar la caducidad o aceptarlo; relacionado con la revocación de tokens y con la persona `CANCELLED`, que puede autenticarse.
 
 Una petición sin autenticar a una ruta protegida de la API (`/api/**`) responde `401` con el formato `ErrorResponseDTO` habitual, mediante un `CustomAuthenticationEntryPoint` propio (en el paquete `security`) registrado en `SecurityConfig` vía `.exceptionHandling(...)`, sustituyendo al `Http403ForbiddenEntryPoint` por defecto de Spring Security. Ese mismo punto de entrada, para cualquier ruta que no empiece por `/api/`, no escribe el JSON: llama a `response.sendError(404)` (ver «Web pública»).
+
+### Consola H2
+
+Implementado (Issue #127 del Sprint 8).
+
+La consola H2 es una herramienta de desarrollo y solo existe en el perfil `dev`. Hay dos cerrojos independientes:
+
+- **Propiedades.** El fichero base (`application.properties`) la deja cerrada de forma explícita (`spring.h2.console.enabled=false`, y `spring.jpa.show-sql=false`); solo `application-dev.properties` la activa (junto con su ruta, `show-sql` y `format_sql`). Un perfil nuevo (`demo`, `prod` o ninguno) nace cerrado, sin tener que acordarse de cerrarlo. El valor `false` está escrito aposta: con las herramientas de desarrollo de Spring Boot en el classpath, la consola podría activarse por defecto si no se dice nada.
+- **Cadena de seguridad propia.** La consola ya no figura en la cadena principal. Vive en una segunda cadena, `h2ConsoleFilterChain`, con `@Profile("dev")` y `@Order(1)` (se evalúa antes que la principal). Esa cadena solo atiende la ruta de la consola, con el matcher que trae Spring Boot (`PathRequest.toH2Console()`, que respeta la ruta configurada), permite el acceso, desactiva CSRF y relaja `X-Frame-Options` a `SAMEORIGIN` (la consola usa marcos). Todo eso afecta **solo** a la consola: la cadena principal conserva la cabecera por defecto (`DENY`), de modo que la API y la web no se pueden incrustar en un marco de otro sitio. Antes de esta issue, esa relajación estaba en la cadena principal y afectaba a toda la aplicación.
+
+El matcher importa: un matcher de **texto** (`securityMatcher("/h2-console/**")`) **no recogía la consola**, porque es un servlet independiente de Spring MVC. Con él, la petición la atendía la cadena principal (comprobado con `curl`: respondía `404` y `X-Frame-Options: DENY`). Con el matcher de Spring Boot, la atiende la cadena de la consola. La cabecera `X-Frame-Options` es una forma rápida de ver qué cadena ha atendido una petición: `SAMEORIGIN` es la de la consola y `DENY`, la principal.
+
+Comportamiento comprobado a mano:
+
+| Perfil | `GET /h2-console` | Cabecera | Consultas SQL en el log |
+|---|---|---|---|
+| `dev` | `302` (redirige al login de la consola; se puede entrar) | `X-Frame-Options: SAMEORIGIN` | Sí |
+| `demo` | `404` (la atiende la cadena principal: ruta no `/api/` sin autenticar) | `X-Frame-Options: DENY` | No |
+
+En `dev`, `GET /api/persons` sin token sigue respondiendo `401`: la cadena de la consola no atiende ninguna otra ruta.
+
+*(Pendiente: Swagger sigue abierto en todos los perfiles. Se cerrará en `prod` con las propiedades de springdoc (`springdoc.api-docs.enabled` y `springdoc.swagger-ui.enabled`), Issue #136. Ver `BACKLOG.md`.)*
 
 ### Web pública
 
@@ -114,9 +137,11 @@ Implementado (Issue #59).
 
 - ADMIN: puede crear (`POST`) y modificar (`PUT`) organizaciones.
 - USER y ENTRENADOR: no pueden crear ni modificar organizaciones.
-  No hay restricción de "propios datos" aquí — una organización no pertenece a ningún socio.
+
+No hay restricción de "propios datos" aquí — una organización no pertenece a ningún socio.
 
 - Verbo: la modificación es `PUT` (sustituye el recurso completo, como en Personas, Perros y Licencias) y el matcher de `SecurityConfig` usa el mismo verbo. Si se cambia el verbo o la ruta del endpoint hay que cambiar también el matcher: de lo contrario la ruta cae en `anyRequest().authenticated()` y cualquier usuario autenticado podría modificar organizaciones.
+
 ### Personas
 
 Implementado (Issue #84).
@@ -129,7 +154,8 @@ Implementado (Issue #84).
 - Nadie, excepto ADMIN, puede cambiar el `MembershipStatus` de ninguna persona (`PATCH /{id}/status`), ni siquiera la propia.
 - La comprobación de "propios datos" (ownership) se hace antes de comprobar si el recurso existe: si el `id` solicitado no es el propio (y el rol no es ADMIN), se responde `403` sin revelar si esa persona existe o no.
 - Dónde se aplica cada restricción: «USER no puede crear personas», «solo ADMIN lista y busca» y «solo ADMIN cambia el estado» están solo en `SecurityConfig` (el Service no las comprueba). En cambio, «ENTRENADOR solo crea personas de formación», «cambiar el `MembershipType` solo lo hace ADMIN» y la comprobación de «propios datos» están en `PersonServiceImpl`.
-  *(Pendiente valorar (backlog): que ENTRENADOR pueda ver/listar personas en formación iniciación, más allá de su propio registro — por ahora fuera de alcance.)*
+
+*(Pendiente valorar (backlog): que ENTRENADOR pueda ver/listar personas en formación iniciación, más allá de su propio registro — por ahora fuera de alcance.)*
 
 ### Perros
 
@@ -143,7 +169,8 @@ USER y ENTRENADOR tienen exactamente los mismos permisos sobre perros.
 - La comprobación de "propios datos" se hace antes de revelar si el recurso existe: si el perro, la persona o el propietario indicado no son propios (y el rol no es ADMIN), se responde `403` tanto si existen como si no. El `404` solo lo recibe ADMIN. Esta precedencia se aplica a peticiones con cuerpo válido: la validación del cuerpo (`@Valid`) se ejecuta antes que el Service, así que un `PUT` con cuerpo inválido sobre un perro ajeno o inexistente responde `400` con los errores de validación, igual para cualquier id (no revela si el perro existe).
 - El propietario de un perro no se puede modificar mediante la actualización (ver `DOMAIN_PERROS.md`): el `ownerId` enviado en un `PUT` se ignora (aunque sigue siendo obligatorio en el cuerpo, porque comparte DTO con el alta). El traspaso entre propietarios será un caso de uso específico (pendiente, ver backlog).
 - La actualización (`PUT /{id}`) sustituye el recurso completo: los campos opcionales que no se envíen (`sex`, `breed`, `pedigreeNumber`) quedan sin valor.
-  *(Riesgo asumido: al dar de alta o modificar un perro propio, USER y ENTRENADOR pueden deducir por la respuesta `409` si un microchip o número de pedigree ya está registrado en el club, aunque no puedan buscar por microchip. Solo se revela que existe, no a qué perro ni a qué propietario pertenece. Es inherente a la regla de unicidad: no se puede rechazar un duplicado sin indicar que lo es.)*
+
+*(Riesgo asumido: al dar de alta o modificar un perro propio, USER y ENTRENADOR pueden deducir por la respuesta `409` si un microchip o número de pedigree ya está registrado en el club, aunque no puedan buscar por microchip. Solo se revela que existe, no a qué perro ni a qué propietario pertenece. Es inherente a la regla de unicidad: no se puede rechazar un duplicado sin indicar que lo es.)*
 
 ### Licencias — Issue #86
 
@@ -159,6 +186,7 @@ USER y ENTRENADOR tienen exactamente los mismos permisos sobre licencias.
 - La corrección (`PUT /{id}`) usa un DTO propio con solo `licenseNumber`, `startDate` y `endDate`: organización, persona y perro de una licencia no se pueden modificar; si se envían en el cuerpo, se ignoran. Solo la ejecuta ADMIN, por lo que no necesita comprobación de "propios datos" en el Service.
 - Verbo: la corrección es `PUT` (sustituye los campos corregibles completos, como en Personas y Perros) y el matcher de `SecurityConfig` usa el mismo verbo. Si se cambia el verbo o la ruta del endpoint hay que cambiar también el matcher: de lo contrario la ruta cae en `anyRequest().authenticated()` y cualquier usuario autenticado podría corregir licencias.
 - La visibilidad de las licencias es solo para ADMIN y la persona de la licencia (la propietaria actual del perro). El comportamiento tras una cesión (qué ve el propietario anterior) se decidirá al implementar la cesión (ver backlog).
+
 ### Recibos y líneas de recibo — Issue #88
 
 Implementado (Issue #88; matriz de roles comprobada con tests de integración en la Issue #119). Las reglas de negocio de recibos y líneas están en `DOMAIN_RECIBOS.md`.
@@ -172,6 +200,7 @@ USER y ENTRENADOR tienen exactamente los mismos permisos sobre recibos y líneas
 - Mecanismo en el detalle de un recibo (`GET /{id}`): como la comprobación va antes que la existencia, cuando el recibo no existe el Service no tiene propietario al que comparar y trata el caso como «no es propio» para cualquier usuario que no sea ADMIN. Por eso un USER o ENTRENADOR recibe `403` con un id inexistente, y solo ADMIN recibe `404`. Lo fijan los tests unitarios de la Issue #110 y los de integración de la Issue #119.
 - Matchers de `SecurityConfig`: la restricción a ADMIN se aplica por verbo y prefijo (`POST` y `PATCH` sobre `/api/receipt/**`, `POST`, `PUT` y `DELETE` sobre `/api/receipt-lines/**`) y, para la propuesta, con un matcher sin verbo sobre `/api/receipt/proposal`, para que cubra también `HEAD` (un matcher con `HttpMethod.GET` no se aplica a `HEAD`). Las lecturas por id o por persona no tienen matcher de rol: pasan por `authenticated()` y se protegen en el Service. Un `GET` nuevo que se añada a estos controllers debe revisarse a propósito, porque quedaría accesible a cualquier usuario autenticado. Si se cambia el verbo o la ruta de un endpoint hay que cambiar también su matcher.
 - Transaccionalidad (comprobada con tests de integración): si una línea de una generación de recibo falla, no queda ningún recibo ni línea modificada (ADR-013); en la generación en lote, cada recibo se confirma por separado.
+
 ---
 
 ## Referencias cruzadas
@@ -182,4 +211,3 @@ USER y ENTRENADOR tienen exactamente los mismos permisos sobre recibos y líneas
   decida, con referencia cruzada a `DOMAIN_PERSONAS.md`.
 - Las reglas de personas que fijan los tests del Sprint 7 (estado inicial, email único, cambio de estado, búsqueda) están en `DOMAIN_PERSONAS.md`.
 - Los pendientes de seguridad (persona `CANCELLED` que puede autenticarse, rol del token sin contrastar, revocación de tokens, condiciones de la demo pública) están en `BACKLOG.md`.
- 

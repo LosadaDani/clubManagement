@@ -106,6 +106,8 @@ La aplicación necesita la variable de entorno `JWT_SECRET` (clave con la que se
 
 La aplicación arranca **sin datos**. Para cargar datos de ejemplo (personas, perros, licencias, recibos y tres usuarios de prueba, uno por rol) hay que activar el perfil `dev`, por ejemplo con `SPRING_PROFILES_ACTIVE=dev`. Los usuarios de ejemplo están en `DevDataInitializer` y son solo para desarrollo local.
 
+Con el perfil `dev` también se activa la consola H2 (`http://localhost:8080/h2-console`, URL JDBC `jdbc:h2:mem:testdb`, usuario `sa`, sin contraseña) y se muestran las consultas SQL en el log. Con cualquier otro perfil, la consola no existe.
+
 Ejecutar la aplicación desde IntelliJ o mediante:
 
 ```bash
