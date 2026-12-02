@@ -1,5 +1,6 @@
 # ManagementClub
 
+![CI](https://github.com/LosadaDani/clubManagement/actions/workflows/ci.yml/badge.svg)
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F)
 ![JPA](https://img.shields.io/badge/JPA-Hibernate-blue)
