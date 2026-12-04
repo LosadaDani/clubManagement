@@ -35,7 +35,7 @@ public class CompetitionLicenseRequestDTO {
 
     @Schema(
             description = "Número de licencia de competición.",
-            example = "LC-2026-001"
+            example = "FDEMO-2026-001"
     )
     @NotBlank(message = "El número de licencia es obligatorio.")
     @Size(max = 50, message = "El número de licencia debe tener un máximo de 50 caracteres.")

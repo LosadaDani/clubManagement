@@ -14,12 +14,12 @@ public class OrganizationResponseDTO {
     private Long id;
     @Schema(
             description = "Nombre completo de la organización.",
-            example = "Real Sociedad Canina de España"
+            example = "Federació Demo d'Agility"
     )
     private String name;
     @Schema(
             description = "Nombre abreviado de la organización.",
-            example = "RSCE"
+            example = "FDEMO"
     )
     private String shortName;
 

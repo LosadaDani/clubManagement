@@ -13,7 +13,7 @@ public class DogRequestDTO {
 
     @Schema(
             description = "Nombre del perro.",
-            example = "Rex"
+            example = "Tango"
     )
     @NotBlank(message = "El nombre es obligatorio.")
     @Size(max = 50, message = "El nombre debe tener un máximo de 50 caracteres.")
@@ -35,14 +35,14 @@ public class DogRequestDTO {
 
     @Schema(
             description = "Raza del perro.",
-            example = "Golden Retriever"
+            example = "Border Collie"
     )
     @Size(max = 50, message = "La raza debe tener un máximo de 50 caracteres.")
     private String breed;
 
     @Schema(
             description = "Número de microchip (15 dígitos).",
-            example = "123456789012345"
+            example = "999000000000001"
     )
     @NotBlank(message = "El microchip es obligatorio.")
     @Pattern(regexp = "\\d{15}", message = "El microchip debe tener exactamente 15 dígitos.")
@@ -50,7 +50,7 @@ public class DogRequestDTO {
 
     @Schema(
             description = "Número de pedigree del perro.",
-            example = "ES-2020-1234"
+            example = "DEMO-001"
     )
     @Size(max = 50, message = "El número de pedigree debe tener un máximo de 50 caracteres.")
     private String pedigreeNumber;

@@ -11,7 +11,7 @@ public class OrganizationRequestDTO {
 
     @Schema(
             description = "Nombre completo de la organización.",
-            example = "Real Sociedad Canina de España"
+            example = "Federació Demo d'Agility"
     )
     @NotBlank(message = "El nombre de la organización es obligatorio.")
     @Size(max = 100, message = "El nombre de la organización debe tener un máximo de 100 caracteres.")
@@ -19,7 +19,7 @@ public class OrganizationRequestDTO {
 
     @Schema(
             description = "Nombre abreviado de la organización.",
-            example = "RSCE"
+            example = "FDEMO"
     )
     @NotBlank(message = "El nombre abreviado de la organización es obligatorio.")
     @Size(max = 20, message = "El nombre abreviado de la organización debe tener un máximo de 20 caracteres.")

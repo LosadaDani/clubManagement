@@ -21,7 +21,10 @@ import java.util.List;
         info = @Info(
                 title = "Management Club API",
                 version = "1.0",
-                description = "API para la gestión de Clubs deportivos Caninos"),
+                description = "API para la gestión de Clubs deportivos Caninos. "
+                        + "Demo pública: usuarios demo-admin, demo-entrenador y demo-usuario; "
+                        + "la contraseña está indicada en el README del repositorio. "
+                        + "Los datos son ficticios y se restablecen periódicamente."),
         security = @SecurityRequirement(name = "bearerAuth")
 )
 @SecurityScheme(

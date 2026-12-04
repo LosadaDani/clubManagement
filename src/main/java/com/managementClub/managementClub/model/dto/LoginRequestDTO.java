@@ -6,11 +6,11 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(description = "Datos necesarios para iniciar sesión.")
 public class LoginRequestDTO {
 
-    @Schema(description = "Nombre de usuario.", example = "admin")
+    @Schema(description = "Nombre de usuario.", example = "demo-admin")
     @NotBlank(message = "El nombre de usuario es obligatorio.")
     private String username;
 
-    @Schema(description = "Contraseña del usuario.", example = "admin123")
+    @Schema(description = "Contraseña del usuario.", example = "consulta-el-readme")
     @NotBlank(message = "La contraseña es obligatoria.")
     private String password;
 

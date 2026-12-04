@@ -13,7 +13,7 @@ public class PersonRequestDTO {
 
     @Schema(
             description = "Nombre de la persona.",
-            example = "Daniel"
+            example = "Marta"
     )
     @NotBlank(message =  "El nombre es obligatorio.")
     @Size(max = 50, message = "El nombre debe tener un máximo de 50 caracteres.")
@@ -21,7 +21,7 @@ public class PersonRequestDTO {
 
     @Schema(
             description = "Apellidos de la persona.",
-            example = "Losada Anillo"
+            example = "Demo"
     )
     @NotBlank(message =  "El apellido es obligatorio.")
     @Size(max = 100, message = "El apellido debe tener un máximo de 100 caracteres.")
@@ -29,14 +29,14 @@ public class PersonRequestDTO {
 
     @Schema(
             description = "Número de teléfono de contacto.",
-            example = "612345678"
+            example = "600000001"
     )
     @Size(max = 20, message = "El teléfono debe tener un máximo de 20 caracteres.")
     private String telephone;
 
     @Schema(
             description = "Correo electrónico de la persona. Debe ser único dentro del sistema.",
-            example = "daniel.losada@email.com"
+            example = "marta.demo@example.com"
     )
     @NotBlank(message =  "El email es obligatorio.")
     @Email( message = "El email no tiene un formato válido.")

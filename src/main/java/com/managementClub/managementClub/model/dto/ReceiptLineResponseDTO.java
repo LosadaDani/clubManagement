@@ -27,7 +27,7 @@ public class ReceiptLineResponseDTO {
     private LocalDate date;
     @Schema(
             description = "Concepto o descripción del pago.",
-            example = "Cuota mensual agosto 2026"
+            example = "Cuota Mensual agosto"
     )
     private String concept;
     @Schema(

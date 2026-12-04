@@ -18,7 +18,7 @@ public class DogResponseDTO {
 
     @Schema(
             description = "Nombre del perro.",
-            example = "Rex"
+            example = "Tango"
     )
     private String name;
 
@@ -36,19 +36,19 @@ public class DogResponseDTO {
 
     @Schema(
             description = "Raza del perro.",
-            example = "Golden Retriever"
+            example = "Border Collie"
     )
     private String breed;
 
     @Schema(
             description = "Número de microchip (15 dígitos).",
-            example = "123456789012345"
+            example = "999000000000001"
     )
     private String microchip;
 
     @Schema(
             description = "Número de pedigree del perro.",
-            example = "ES-2020-1234"
+            example = "DEMO-001"
     )
     private String pedigreeNumber;
 

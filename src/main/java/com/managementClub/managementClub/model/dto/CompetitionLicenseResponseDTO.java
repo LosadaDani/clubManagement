@@ -28,7 +28,7 @@ public class CompetitionLicenseResponseDTO {
     private DogSummaryDTO dog;
     @Schema(
             description = "Número de licencia de competición.",
-            example = "LC-2026-001"
+            example = "FDEMO-2026-001"
     )
     private String licenseNumber;
     @Schema(

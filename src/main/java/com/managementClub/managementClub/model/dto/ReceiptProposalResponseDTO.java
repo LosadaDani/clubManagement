@@ -26,7 +26,7 @@ public class ReceiptProposalResponseDTO {
     @Schema(
             description = "Concepto de cuota.",
             nullable = true,
-            example = "Cuota de membresía"
+            example = "Cuota Mensual agosto"
     )
     private String quotaConcept;
 

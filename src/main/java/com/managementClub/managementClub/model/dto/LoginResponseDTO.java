@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "Información devuelta tras un inicio de sesión correcto.")
 public class LoginResponseDTO {
 
-    @Schema(description = "Nombre de usuario.", example = "admin")
+    @Schema(description = "Nombre de usuario.", example = "demo-admin")
     private String username;
 
     @Schema(description = "Rol del usuario.", example = "ROLE_ADMIN")

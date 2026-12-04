@@ -15,13 +15,13 @@ public class PersonSummaryDTO {
 
     @Schema(
             description = "Nombre de la persona.",
-            example = "Daniel"
+            example = "Marta"
     )
     private String name;
 
     @Schema(
             description = "Apellidos de la persona.",
-            example = "Losada Anillo"
+            example = "Demo"
     )
     private String lastName;
 

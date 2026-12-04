@@ -19,25 +19,25 @@ public class PersonResponseDTO {
 
     @Schema(
             description = "Nombre de la persona.",
-            example = "Daniel"
+            example = "Marta"
     )
     private String name;
 
     @Schema(
             description = "Apellidos de la persona.",
-            example = "Losada Anillo"
+            example = "Demo"
     )
     private String lastName;
 
     @Schema(
             description = "Número de teléfono de contacto.",
-            example = "612345678"
+            example = "600000001"
     )
     private String telephone;
 
     @Schema(
             description = "Correo electrónico de la persona. Debe ser único dentro del sistema.",
-            example = "daniel.losada@email.com"
+            example = "marta.demo@example.com"
     )
     private String email;
 

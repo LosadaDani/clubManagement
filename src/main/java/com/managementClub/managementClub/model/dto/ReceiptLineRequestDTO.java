@@ -30,7 +30,7 @@ public class ReceiptLineRequestDTO {
 
     @Schema(
             description = "Concepto o descripción del pago.",
-            example = "Cuota mensual agosto 2026"
+            example = "Cuota Mensual agosto"
     )
     @NotBlank(message = "El concepto es obligatorio.")
     @Size(max = 100, message = "El concepto debe tener un máximo de 100 caracteres.")

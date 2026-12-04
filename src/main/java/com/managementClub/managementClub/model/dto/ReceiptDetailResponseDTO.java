@@ -26,7 +26,7 @@ public class ReceiptDetailResponseDTO {
     private BigDecimal amount;
 
     @Schema(description = "Estado del recibo",
-            example = "PENDING")
+            example = "ISSUED")
     private ReceiptStatus status;
 
     @Schema(description = "Lineas del recibo")

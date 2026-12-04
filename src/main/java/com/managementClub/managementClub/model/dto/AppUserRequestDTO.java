@@ -21,7 +21,7 @@ public class AppUserRequestDTO {
 
     @Schema(
             description = "Id de la persona a la que se le va a dar de alta el usuario.",
-            example = "1"
+            example = "7"
     )
     @NotNull(message = "La persona es obligatoria.")
     private Long personId;
