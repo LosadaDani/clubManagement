@@ -4,9 +4,10 @@ import com.managementClub.managementClub.controller.AuthController;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Info;
-import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.annotations.servers.Server;
+import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
@@ -25,7 +26,8 @@ import java.util.List;
                         + "Demo pública: usuarios demo-admin, demo-entrenador y demo-usuario; "
                         + "la contraseña está indicada en el README del repositorio. "
                         + "Los datos son ficticios y se restablecen periódicamente."),
-        security = @SecurityRequirement(name = "bearerAuth")
+        security = @SecurityRequirement(name = "bearerAuth"),
+        servers = @Server(url = "/")
 )
 @SecurityScheme(
         name = "bearerAuth",
