@@ -462,7 +462,9 @@ class PersonSecurityIntegrationTest extends AbstractIntegrationTest {
         assertThat(saved.getName()).isEqualTo("Test");
     }
 
-    // Asignación masiva: el cuerpo trae membershipStatus, pero el PUT no lo recoge (DOMAIN_PERSONAS.md, «Modificación»).
+    // CARACTERIZACIÓN: asignación masiva. El cuerpo trae membershipStatus, pero el PUT no lo recoge
+    // (DOMAIN_PERSONAS.md, «Modificación»: «la petición no lo incluye»). Que un campo desconocido del JSON se
+    // ignore en lugar de dar error lo respalda el comportamiento por defecto de Jackson en Spring Boot, no un documento.
     // USER sobre su propia persona y ADMIN sobre una ajena: el estado guardado no cambia.
     @ParameterizedTest
     @EnumSource(value = Role.class, names = {"ROLE_USER", "ROLE_ADMIN"})
