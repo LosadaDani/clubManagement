@@ -33,6 +33,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 // Sin @Transactional: cada petición de MockMvc confirma sus propios cambios, como en producción.
 // El aislamiento lo da cleanDatabase(); cada test crea los datos que necesita.
 @SpringBootTest
@@ -124,6 +126,32 @@ abstract class AbstractIntegrationTest {
     protected ReceiptLine createReceiptLine(Person person, ReceiptLineStatus status, Receipt receipt) {
         return receiptLineRepository.save(new ReceiptLine(
                 person, LocalDate.of(2026, 1, 15), "Concepto de prueba", new BigDecimal("10.00"), status, receipt));
+    }
+
+    // Ids cruzados: el id del AppUser del llamante coincide con el id de la persona de OTRO. Si el código comparase
+    // AppUser.id con un Person.id, el llamante accedería a lo ajeno y a la vez se le negaría lo suyo.
+    protected record CrossedUser(AppUser caller, Person other) {
+    }
+
+    private static final int MAX_CROSSED_FILLER_USERS = 5_000;
+
+    protected CrossedUser createCallerWithCrossedIds(Role role) {
+        // Las secuencias IDENTITY no se reinician con cleanDatabase y van por delante las de personas. Con la persona
+        // ajena creada la primera, el id del AppUser alcanza su id al ir creando usuarios de relleno.
+        Person other = createPerson("crossed-other@test.example", MembershipType.FULL_PARTNER);
+        for (int i = 0; i < MAX_CROSSED_FILLER_USERS; i++) {
+            AppUser candidate = createUser("crossed" + i, role);
+            if (candidate.getId().equals(other.getId())) {
+                assertThat(candidate.getPerson().getId())
+                        .as("precondición: el id de la propia persona no debe coincidir con el id del AppUser")
+                        .isNotEqualTo(candidate.getId());
+                return new CrossedUser(candidate, other);
+            }
+            if (candidate.getId() > other.getId()) {
+                break;
+            }
+        }
+        throw new AssertionError("No se ha podido preparar un AppUser con el mismo id que la persona ajena " + other.getId());
     }
 
     private synchronized String encodedDefaultPassword() {
