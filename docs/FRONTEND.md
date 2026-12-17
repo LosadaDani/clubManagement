@@ -79,7 +79,7 @@ de socios y sus perros (ver «Pendiente de decidir»).
   original), P3 y P4 en dos columnas CSS, las dos pistas una por columna, y
   dirección con botón. Por debajo de 900 px, una sola columna con el mismo
   orden del HTML. Se compararon antes otras disposiciones en maquetas
-  (`docs/design/maqueta-club-*.html`, informes en `docs/reviews/`); se
+  (ya borradas, ver «Material de diseño»); se
   descartaron las que dejaban huecos grandes o empujaban el texto bajo el
   pliegue (con la foto de grupo a ancho completo, a 1280x800 el primer párrafo
   quedaba fuera de la primera pantalla).
@@ -285,7 +285,7 @@ de socios y sus perros (ver «Pendiente de decidir»).
 * Marca de agua de la banda en móvil (#100, pasos 4 y 5): por debajo de 900 px
   la marca de la banda estaba oculta (`display: none`), mientras que la del hero
   sí se veía. Se compararon varias posiciones en una maqueta
-  (`docs/design/maqueta-marca-movil.html`) y se elige la H, el mismo
+  (ya borrada) y se elige la H, el mismo
   tratamiento que el hero: la marca se muestra entre el vel y el texto
   (`z-index: 1`), en la esquina inferior derecha (`right: -40px; bottom: -20px`)
   y con `width: min(320px, 89vw)`. Se descartaron las variantes que desplazaban
@@ -318,8 +318,8 @@ de socios y sus perros (ver «Pendiente de decidir»).
   `--glyph-names`: sin esa opción las capturas a 1x salían distintas en Chrome
   de macOS (500.540 píxeles), y no se sabe por qué. `→` y `↗` se usan en los
   botones. Una web con otro símbolo lo pintaría con una fuente del sistema; los
-  TTF originales y el comando están en `docs/design/assets/fonts/` (fuera de
-  Git). Sin los TTF en `static/`, y con las tres fuentes cargadas con
+  TTF originales y el comando estaban en `docs/design/assets/fonts/` (fuera de
+  Git), borrados el 17/12/2026 (las fuentes son OFL y se pueden descargar de nuevo; el comando está en este mismo punto). Sin los TTF en `static/`, y con las tres fuentes cargadas con
   `font-display: swap`. Capturas idénticas antes y después (22 de 22).
 * Logo de la cabecera (#100): `static/img/logo-maresme-300.webp`, 300x155,
   WebP de calidad 80 sin metadatos, 7.860 bytes (antes, 65.300 bytes de 480x248
@@ -403,7 +403,7 @@ de socios y sus perros (ver «Pendiente de decidir»).
   «l·l» (col·laboració) se dibuja bien; en Barlow el punto queda pegado. En
   producción: archivos WOFF2 con subconjunto latino en `static/fonts/`, con su
   `OFL.txt` (ver «Fuentes WOFF2» más abajo). Pruebas en
-  `docs/design/tipografias.html`.
+  la muestra de tipografías (ya borrada, ver «Material de diseño»).
 * Texto y SEO: una intención de búsqueda por página, un solo `<h1>`, `title` y
   `meta description` propios, `alt` en todas las imágenes. Longitudes de
   referencia: título hasta unos 60 caracteres y descripción hasta unos 155
@@ -424,7 +424,7 @@ de socios y sus perros (ver «Pendiente de decidir»).
   el resto de la página sobre fondo claro. Se revisará al ver la maqueta, porque
   los referentes de abajo son mayoritariamente oscuros.
 * Sin React ni framework de frontend: HTML y CSS con Thymeleaf.
-* Acento: naranja (opción 1 del muestrario `docs/design/estilos-botones.html`)
+* Acento: naranja (opción 1 del muestrario de botones, ya borrado)
   en los botones; se mantiene de momento y es revisable. Variable CSS para
   cambiarlo en un solo sitio. Sobre fondo claro el botón naranja sólido se distingue poco del
   fondo (2,31:1; el texto sí cumple): si molesta, borde más oscuro, sombra suave
@@ -444,8 +444,8 @@ de socios y sus perros (ver «Pendiente de decidir»).
 * Rasgos que gustan: enlaces a las secciones integrados con las imágenes
   (Pawer); secciones integradas en las fotos, con un toque deportivo pero serio
   (Almozara); sencilla, moderna y deportiva a la vez (Mi Perro 10).
-* Maquetas estáticas de la portada en `docs/design/` (v1, v2 y v3, con informes
-  en `docs/reviews/maqueta-portada*.md`). Punto de partida para pasar la portada
+* Maquetas estáticas de la portada (v1, v2 y v3, ya borradas; ver «Material de diseño»), con informes
+  que también se borraron. Punto de partida para pasar la portada
   a plantillas Thymeleaf. La v2 quitó las formas decorativas de la v1, separó
   el texto de la cabecera de la foto, quitó el subtítulo «Curs d'iniciació a
   l'agility», ajustó el encuadre de la banda nocturna y presentó el año como
@@ -551,10 +551,10 @@ Todas las imágenes web se exportan sin EXIF ni GPS.
   siguiente mejora de peso; hay que cuidar las pantallas 2x.
 * Logo (#100): si a 2x el logo de 300x155 se ve blando, subir la calidad del
   WebP (no cambia la maquetación mientras mida lo mismo).
-* Copia de seguridad: `docs/design/` y `docs/reviews/` están fuera de Git. Allí
-  están los originales de las fotos, el JPEG del logo, los TTF de las fuentes y
-  los scripts que generan las imágenes y los subconjuntos. Guardar una copia en
-  otro sitio (disco externo o nube).
+* Material de diseño (17/12/2026): se borraron `docs/design/` y `docs/reviews/` (estaban fuera de Git; sin copia de respaldo, por decisión de Dani). Se perdieron
+  las maquetas HTML, los informes y capturas de verificación, los TTF de las fuentes y
+  los scripts que generaban las imágenes y los subconjuntos. Las fotos originales las conserva Dani en otra carpeta; no se ha confirmado dónde queda el JPEG del logo.
+  Si hace falta rehacer imágenes o fuentes, habrá que escribir los scripts de nuevo.
 * Móvil real: tras el paso de fuentes, logo y marca de la banda se ha probado en
   un iPhone con Safari y en Safari de escritorio. Falta repetirlo en Android con
   Chrome (WhatsApp, teléfono, correo, texto con «l·l», logo y marca) y probar en
