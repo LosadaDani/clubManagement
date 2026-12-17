@@ -147,6 +147,7 @@ Ejemplos:
 - PersonSummaryDTO
 - DogSummaryDTO (futuro)
 - OrganizationSummaryDTO (futuro)
+
 ### Motivo
 
 - Evita referencias circulares.
@@ -154,6 +155,7 @@ Ejemplos:
 - Desacopla la API del modelo de persistencia.
 - Expone únicamente la información necesaria.
 - Facilita la evolución de la API.
+
 ---
 
 ## ADR-011
@@ -187,8 +189,9 @@ El proyecto utiliza tres tipos de DTO:
 - RequestDTO
 - ResponseDTO
 - SummaryDTO
-  Cada uno tiene una finalidad diferente.
 
+Cada uno tiene una finalidad diferente.
+ 
 ---
 
 ## ADR-013 - Operaciones transaccionales
@@ -242,6 +245,7 @@ para esto introduciría complejidad sin necesidad (ver `PROJECT_OVERVIEW.md`:
 * Si en el futuro cambiaran las condiciones actuales (frecuencia de cambio de
   importes, necesidad de gestión desde fuera del código), esta decisión debería
   revisarse explícitamente como una decisión nueva, no como continuación de esta.
+
 ---
 
 ## ADR-015 — Fetch type explícito LAZY en relaciones @ManyToOne
@@ -277,6 +281,7 @@ por defecto en JPA ya es `LAZY`.
 * No afecta a la arquitectura de relaciones mediante objetos ya definida en ADR-011.
 * Aplica a todo código nuevo del proyecto: cualquier nueva relación `@ManyToOne` debe
   declarar `fetch = FetchType.LAZY` de forma explícita.
+
 ---
 
 ## ADR-016 — Autenticación stateless con JWT
@@ -354,6 +359,7 @@ La web pública se construye con Thymeleaf:
   entidades JPA a las plantillas. Mientras sean vistas sin lógica, un único
   Controller (`PublicWebController`) agrupa las páginas públicas.
 * Los Controllers REST (`/api/**`) no cambian.
+
 ### Excepción documentada
 
 `DEVELOPMENT_GUIDE.md` dice que el Controller devuelve `ResponseEntity`. Esa
@@ -390,6 +396,7 @@ motivos de SEO, sin modificar la configuración de idioma de la API.
   aporta menos aprendizaje transferible.
 * Layout Dialect (librería de terceros): dependencia extra que no se necesita
   con 5 páginas. Se reevaluará como decisión nueva si el layout se queda corto.
+
 ### Consecuencias
 
 * Nueva dependencia: `spring-boot-starter-thymeleaf`.
@@ -411,6 +418,7 @@ motivos de SEO, sin modificar la configuración de idioma de la API.
   allí cómo se redirige al login (ver `docs/FRONTEND.md`).
 * Esto no decide el backoffice: su tecnología y el almacenamiento del token
   siguen pendientes.
+
 ---
 
 ## ADR-018 — Reloj inyectable (`Clock`) en Services con lógica de fecha
@@ -434,6 +442,7 @@ un test no puede fijarla. Eso tiene dos consecuencias:
 * Los tests que comparan fechas (por ejemplo, las dos cuotas de iniciación de
   `createInitiationLines`) dependen del día de ejecución y tienen un riesgo, muy
   pequeño, de fallar al ejecutarse a medianoche.
+
 ### Decisión
 
 Los Services con lógica que depende de la fecha reciben un `java.time.Clock` por
@@ -445,6 +454,7 @@ constructor (ADR-005) y usan `LocalDate.now(clock)` en lugar de `LocalDate.now()
 * En los tests unitarios, cada clase declara un `@Spy Clock` fijo
   (`Clock.fixed(Instant.parse("2026-06-15T10:00:00Z"), ZoneId.of("Europe/Madrid"))`).
   Los casos que necesitan otra fecha (por ejemplo, enero) usan un reloj distinto.
+
 ### Motivo
 
 Es una regla de negocio con dinero de por medio que no se puede probar de otra
@@ -457,6 +467,7 @@ una clase de `java.time` y se inyecta como cualquier otra dependencia.
   producción, pero la regla de enero queda sin cobertura.
 * **Un test que solo se ejecute en enero** (`Assumptions` o `@EnabledIf`).
   Casi nunca se ejecutaría, así que no protege nada.
+
 ### Consecuencias
 
 * Un Service nuevo con lógica dependiente de la fecha debe recibir el `Clock` y
@@ -470,4 +481,3 @@ una clase de `java.time` y se inyecta como cualquier otra dependencia.
   consultas de licencias (ver `BACKLOG.md`).
 * `DevDataInitializer` y las consultas JPQL con `CURRENT_DATE` no usan el
   `Clock`. No se han tocado en este cambio.
- 

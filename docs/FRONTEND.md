@@ -33,8 +33,8 @@ de socios y sus perros (ver «Pendiente de decidir»).
 * Permisos `permitAll` página a página; nunca patrones amplios.
 * Las páginas y los recursos estáticos tienen cada uno su línea en
   `SecurityConfig`, separadas de login, Swagger y H2: matchers exactos para las
-  páginas (hoy `"/"`, `"/el-club"`, `"/agility"` y la variante con barra de las dos últimas) y por prefijo para los recursos (`/css/**`, `/img/**`,
-  `/fonts/**` y `/favicon.ico`). No hay `/js/**` porque la web no lleva
+  páginas (las cinco: `"/"`, `"/el-club"`, `"/agility"`, `"/escola"` y `"/contacte"`, cada una con su variante con barra salvo la portada) y por prefijo para los recursos (`/css/**`, `/img/**`,
+  `/fonts/**`) y rutas exactas para `/favicon.ico`, `/robots.txt` y `/sitemap.xml`. No hay `/js/**` porque la web no lleva
   JavaScript (#92).
 * Estructura de plantillas (#92): `templates/index.html` y los fragmentos
   `templates/fragments/head.html`, `header.html` y `footer.html`. Los
@@ -157,7 +157,7 @@ de socios y sus perros (ver «Pendiente de decidir»).
 * URL de Contacte (#97): `/contacte`, no la `/contactans` de la web actual. La
   clave con la que el menú marca la página activa es `'contacte'` (la etiqueta
   que manda la página y compara `header.html`; deben coincidir). `/contactans`
-  responde `401` hasta que se añada la redirección `301` (ver «Para la
+  responde `404` a un anónimo (no `401`: el punto de entrada responde `404` fuera de `/api/`) hasta que se añada la redirección `301` (ver «Para la
   publicación»).
 * Escola (#96), texto en catalán en `escola.html`: el curso de iniciación al
   agility es obligatorio para formar parte del club; son 10 sesiones en las que
@@ -227,7 +227,7 @@ de socios y sus perros (ver «Pendiente de decidir»).
   cinco páginas siguen idénticas byte a byte. Sin `th:` sin resolver, un solo
   `<h1>`, sin desbordamiento de 360 a 2560 px, Tab con contorno visible y
   nada de terceros. Un recurso estático inexistente sin `Accept` devuelve el
-  JSON de Spring con `No static resource css/no-existe.css.` (la ruta que pidió
+  JSON de Spring con `No static resource css/no-existe.css.` (solo desde el IDE, donde devtools activa el `message`; en los tests no sale. La ruta que pidió
   el visitante, no una interna); con `Accept: text/html`, la página 404. Solo en
   Chrome.
 * Títulos (#99): de las cinco páginas, se ajustaron los de El club («El club ·
@@ -384,6 +384,9 @@ de socios y sus perros (ver «Pendiente de decidir»).
   en #91 (`GET /` con `Bearer abc` devuelve `200`).
 * Los Controllers web no aparecen en Swagger (verificado con `GET /`) y no usan
   interfaz `*ControllerDocs`.
+* Tests de integración de la web pública y de la 404 (#121): `PublicWebIntegrationTest`
+  (MockMvc) y `PublicWebErrorPageIntegrationTest` (servidor real, porque MockMvc no
+  hace el reenvío a `/error`). Ver `DOMAIN_SEGURIDAD.md` («Web pública»).
 * Si existe `templates/index.html`, Spring Boot registra además una *welcome
   page* para `/`. El `@GetMapping("/")` del Controller web tiene prioridad, así
   que el resultado es el mismo; conviene saberlo al depurar.
@@ -412,6 +415,7 @@ de socios y sus perros (ver «Pendiente de decidir»).
 * Sin testimonios, cifras ni datos inventados: solo contenido real del club.
 * Sin analítica ni cookies de seguimiento en la primera versión (por tanto,
   sin banner de cookies).
+
 ## Dirección de diseño
 
 * Tono: mezcla de deportivo (energía del logo) y familiar (cercanía, grupo),
@@ -493,6 +497,7 @@ de socios y sus perros (ver «Pendiente de decidir»).
   contorno bajaría a 3,36:1 (medido en el paso 4).
   Evitarlo exigiría bajar la opacidad hasta el 6,5 %, casi invisible para todos,
   u ocultar la marca en móvil.
+
 ## Datos del club
 
 * Nombre: Club d'Agility Maresme
@@ -504,9 +509,10 @@ de socios y sus perros (ver «Pendiente de decidir»).
   socio) y clases de niveles superiores para los socios
 * Federado en la FCAG (participa en sus competiciones y organiza pruebas) y
   colaboración con la RSCE (participa y organiza pruebas de ambas entidades)
-  Los datos están confirmados por el club. El código postal es el del municipio
-  de Argentona (08310, según la web del Ajuntament); no se ha comprobado un
-  código distinto para el paraje de Sot de Can Calopa.
+
+Los datos están confirmados por el club. El código postal es el del municipio
+de Argentona (08310, según la web del Ajuntament); no se ha comprobado un
+código distinto para el paraje de Sot de Can Calopa.
 
 ## Fotos: autoría, permisos y marcas
 
@@ -606,6 +612,7 @@ Todas las imágenes web se exportan sin EXIF ni GPS.
 * Tecnología del backoffice.
 * Aviso legal.
 * Textos definitivos.
+
 ## Publicación (#101, hecha)
 
 La primera versión se publicó el 5 de noviembre de 2026 en
@@ -621,10 +628,11 @@ comprobación y su documentación. Desde entonces son dos proyectos:
   de actualización, las comprobaciones y qué hacer si algo falla.
 * **El proyecto** (ManagementClub): su web pública con Thymeleaf (ADR-017) sigue
   siendo parte del proyecto y puede evolucionar por separado.
-  Por qué estático: el hosting contratado (Dinahosting, hosting compartido Linux
-  con Apache) no ejecuta Java, y un VPS para la aplicación no se justifica de
-  momento para el club. La aplicación seguirá su camino y se desplegará cuando haya
-  un servidor propio.
+
+Por qué estático: el hosting contratado (Dinahosting, hosting compartido Linux
+con Apache) no ejecuta Java, y un VPS para la aplicación no se justifica de
+momento para el club. La aplicación seguirá su camino y se desplegará cuando haya
+un servidor propio.
 
 Lo que se verificó en el hosting real:
 
@@ -685,6 +693,7 @@ Lo que se verificó en el hosting real:
 * Fechas: el dominio vence el 9/6/2027; el hosting se renueva en un año (anotar la
   fecha exacta del panel); el certificado caduca el 24/1/2027 y se renueva solo
   (revisar a mediados de enero).
+
 ## Para desplegar la aplicación (pendiente)
 
 Nada de esto afecta a la web publicada. Es lo que habrá que hacer el día que la
@@ -728,4 +737,3 @@ Sprint 10.
   delantero solo debe dejar pasar las rutas públicas y bloquear `/api/**`,
   Swagger y la consola H2.
 * Revisión del aviso legal.
- 

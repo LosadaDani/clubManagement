@@ -45,7 +45,7 @@ public interface DogControllerDocs {
                     )
             ),
             @ApiResponse(responseCode = "409",
-                    description = "Ya existe un perro con el mismo microchip y número de pedigree",
+                    description = "Ya existe un perro con ese microchip o con ese número de pedigree",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDTO.class)
@@ -148,7 +148,7 @@ public interface DogControllerDocs {
                     )
             ),
             @ApiResponse(responseCode = "409",
-                    description = "Ya existe otro perro con el microchip o el número de pedigree indicado.",
+                    description = "Ya existe un perro con ese microchip o con ese número de pedigree.",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponseDTO.class)

@@ -6,7 +6,7 @@
 ![JPA](https://img.shields.io/badge/JPA-Hibernate-blue)
 ![OpenAPI](https://img.shields.io/badge/OpenAPI-Swagger-85EA2D)
 ![Status](https://img.shields.io/badge/Status-In_Development-yellow)
-![Sprint](https://img.shields.io/badge/Sprint-7-blue)
+![Sprint](https://img.shields.io/badge/Sprint-8-blue)
 
 
 ManagementClub es una aplicación desarrollada con **Java** y **Spring Boot** para la gestión de un club deportivo canino.
@@ -32,7 +32,7 @@ Contraseña de los tres usuarios: `demoClub`
 Para probarla: `POST /api/auth/login` con uno de los usuarios, copia el `token` de la respuesta y pulsa **Authorize**.
 
 - Los datos son ficticios y todos los visitantes comparten los mismos.
-- La demo se restablece periódicamente: lo que crees o borres no es permanente.
+- La demo se restablece cada semana: lo que crees o borres no es permanente.
 - Cualquiera puede entrar con estas cuentas: no uses aquí datos reales ni contraseñas tuyas.
 - El login tiene un límite de peticiones.
 
@@ -46,11 +46,11 @@ La demo corre en un servidor propio, en un contenedor Docker construido con el `
 
 🚧 En desarrollo
 
-Actualmente se encuentran completados los Sprints 1, 2, 3, 4, 5 y 6.
+Actualmente se encuentran completados los Sprints 1, 2, 3, 4, 5, 6 y 7.
 
-El **Sprint 7 — Tests automáticos** está en curso: los tests unitarios están completos y la integración cubre ya Recibos, autenticación y alta de usuarios (más de 340 tests en verde).
+El **Sprint 7 — Tests automáticos** está completado: los tests unitarios de los Services y los de integración cubren todas las entidades, la web pública y la página 404 (más de 810 tests en verde).
 
-El **Sprint 8 — Base de datos de producción y perfiles** también está en marcha: la primera demo pública ya está desplegada. La migración a una base de datos de producción llegará más adelante.
+El **Sprint 8 — Base de datos de producción y perfiles** está en marcha: la primera demo pública ya está desplegada. La migración a una base de datos de producción llegará más adelante.
 
 ### Funcionalidades implementadas
 
@@ -72,7 +72,7 @@ El **Sprint 8 — Base de datos de producción y perfiles** también está en ma
 - Arquitectura por capas.
 - DTOs Request / Response / Summary.
 - Mappers manuales.
-- Tests unitarios de los Services (Mockito) y tests de integración de la seguridad por roles (MockMvc).
+- Tests unitarios de los Services (Mockito) y tests de integración de la seguridad por roles de todas las entidades, de la web pública y de la página 404.
 - Integración continua con GitHub Actions y demo pública desplegada con Docker.
 
 ### La web publicada
@@ -181,14 +181,14 @@ docker run --rm -p 8080:8080 \
 
 ## Tests
 
-Más de 340 tests automáticos, sobre H2 en memoria y sin librerías de test adicionales a las de `spring-boot-starter-test`:
+Más de 810 tests automáticos, sobre H2 en memoria y sin librerías de test adicionales a las de `spring-boot-starter-test`:
 
 - **Unitarios de los Services** (Mockito): las reglas de negocio y sus ramas, con los casos tomados de las reglas de dominio y no de lo que el código ya hace.
-- **De integración** (`@SpringBootTest` y MockMvc): la matriz de seguridad por roles (ADMIN, ENTRENADOR, USER y sin token), con usuarios y tokens reales, y el comportamiento transaccional de los recibos.
+- **De integración** (`@SpringBootTest` y MockMvc): la matriz de seguridad por roles (ADMIN, ENTRENADOR, USER y sin token) de todas las entidades, con usuarios y tokens reales, el comportamiento transaccional de los recibos y la web pública. La página 404 se prueba con un servidor real, porque MockMvc no hace el reenvío a `/error`.
 
 Cada comprobación se ha validado rompiendo a propósito la línea de producción que la protege, para comprobar que el test cae. El método y las convenciones están en `DEVELOPMENT_GUIDE.md` (sección «Tests»).
 
-Pendiente en este sprint: la integración de Personas, Perros, Organizaciones y Licencias, los tests de repositorio y la medición de cobertura.
+`mvn clean test` genera además un informe de cobertura con JaCoCo (`target/site/jacoco/index.html`), solo para consulta en local: no se publica ni hay un umbral mínimo. Los tests de repositorio de las consultas propias se valorarán con la migración de la base de datos.
 
 ---
 
@@ -212,7 +212,7 @@ La documentación del proyecto se encuentra en la carpeta **docs**.
 - ✅ Sprint 4 - Recibos
 - ✅ Sprint 5 - Seguridad, usuarios, roles (JWT)
 - ✅ Sprint 6 - Web pública
-- 🔄 Sprint 7 - Tests automáticos (en curso)
+- ✅ Sprint 7 - Tests automáticos
 - 🔄 Sprint 8 - Base de datos de producción y perfiles (en curso: demo pública desplegada)
 - ⏳ Sprint 9 - Backoffice
 - ⏳ Sprint 10 - Dockerización y despliegue
